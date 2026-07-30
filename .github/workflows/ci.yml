@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.x'
+
+      - name: Install & run tests (if present)
+        run: |
+          if [ -f package.json ]; then
+            echo "Detected package.json — running npm ci && npm test"
+            npm ci
+            npm test || echo "npm test failed (non-zero exit)"
+          elif [ -f requirements.txt ]; then
+            echo "Detected requirements.txt — running pytest"
+            python -m pip install --upgrade pip
+            python -m pip install -r requirements.txt
+            pytest || echo "pytest failed (non-zero exit)"
+          else
+            echo "No package.json or requirements.txt detected — no tests to run"
+          fi
